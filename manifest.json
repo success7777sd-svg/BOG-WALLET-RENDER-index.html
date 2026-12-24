@@ -1,0 +1,16 @@
+{
+  "name": "BÓG WALLET",
+  "short_name": "BÓG",
+  "lang": "pl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
