@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "BÓG WALLET",
+    "slug": "bog-wallet",
+    "web": {
+      "bundler": "metro",
+      "name": "BÓG WALLET",
+      "shortName": "BÓG",
+      "lang": "pl",
+      "themeColor": "#050505",
+      "backgroundColor": "#050505",
+      "display": "standalone"
+    }
+  }
+}
