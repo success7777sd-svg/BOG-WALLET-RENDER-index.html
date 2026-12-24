@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>BÓG WALLET</title>
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root {
+      --bg: #050505;
+      --card: #0E0E0E;
+      --card-alt: #151515;
+      --yellow: #FFE600;
+      --yellow-soft: rgba(255, 230, 0, 0.16);
+      --led-white: #FFFFFF;
+      --led-glow: rgba(255, 255, 255, 0.35);
+      --muted: #B8B28A;
+      --border: #FFE600;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: #FFFFFF;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .flex1 { flex: 1; min-width: 200px; }
+    .title { color: var(--yellow); font-size: 22px; font-weight: 700; margin: 0; }
+    .section-title { color: var(--yellow); font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+    .muted { color: var(--muted); font-size: 12px; word-break: break-word; }
+    .mono { color: #FFFFFF; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+    .balance { color: var(--yellow); font-size: 28px; font-weight: 700; margin: 4px 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      background: var(--yellow-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--yellow);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--yellow);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--yellow);
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .small-btn {
+      background: var(--yellow-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--yellow);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--yellow-soft); color: var(--yellow); }
+    input, textarea {
+      width: 100%;
+      color: #FFFFFF;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      padding: 24px 8px;
+      text-align: center;
+    }
+    .welcome-top { position: absolute; top: 8px; right: 0; }
+    .welcome-title { color: var(--yellow); font-size: 28px; font-weight: 800; margin: 0; }
+    .welcome-brand { color: var(--yellow); font-size: 36px; font-weight: 900; margin: 4px 0; }
+    .welcome-sub { color: #FFFFFF; font-size: 20px; font-weight: 700; margin: 0 0 36px; }
+    .welcome-btns { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .led-banner {
+      position: relative;
+      overflow: hidden;
+      min-height: 240px;
+      margin-top: 8px;
+      border-radius: 18px;
+      background: #070707;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .led-halo-outer {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 140px;
+      background: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+    .led-halo-inner {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 85px;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+    .led-top { position: relative; color: var(--led-white); font-size: 30px; font-weight: 900; letter-spacing: 1.5px; text-shadow: 0 0 18px var(--led-glow); }
+    .led-center { position: relative; color: var(--led-white); font-size: 54px; font-weight: 900; letter-spacing: 6px; margin: 6px 0; text-shadow: 0 0 24px var(--led-white); }
+    .led-bottom { position: relative; color: var(--led-white); font-size: 28px; font-weight: 800; letter-spacing: 1.2px; text-shadow: 0 0 16px var(--led-glow); }
+    .token-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-alt);
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .logo { width: 40px; height: 40px; border-radius: 20px; object-fit: cover; }
+    .logo-ph {
+      width: 40px;
+      height: 40px;
+      border-radius: 20px;
+      background: var(--yellow-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--yellow);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .tx-item { background: var(--card-alt); padding: 10px; border-radius: 8px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 520px; }
+    .active-border { border-color: #FFFFFF !important; border-width: 2px !important; }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      color: var(--yellow);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      max-width: 92vw;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app"></div>
+
+  <div id="recoverModal" class="modal-backdrop">
+    <div class="card modal-card">
+      <h3 class="section-title">Odzyskaj portfel EVM</h3>
+      <div class="row">
+        <button id="mTypeMnemonic" class="btn active-border" type="button">Mnemonik</button>
+        <button id="mTypePk" class="btn" type="button">Klucz prywatny</button>
+      </div>
+      <textarea id="mRecoverInput" placeholder="Wpisz frazę seed..."></textarea>
+      <div class="row">
+        <button id="mRecoverCancel" class="btn" type="button">Anuluj</button>
+        <button id="mRecoverSave" class="btn" type="button">Zapisz</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="receiveModal" class="modal-backdrop">
+    <div class="card modal-card">
+      <h3 class="section-title">Odbiór środków i tokenów</h3>
+      <div id="receiveAddr" class="mono"></div>
+      <div class="row">
+        <button id="receiveShareBtn" class="btn" type="button">Udostępnij / Kopiuj</button>
+        <button id="receiveCloseBtn" class="btn" type="button">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sendModal" class="modal-backdrop">
+    <div class="card modal-card">
+      <h3 id="sendTitle" class="section-title">Wyślij</h3>
+      <input id="sendToInput" placeholder="Adres odbiorcy 0x..." />
+      <input id="sendAmountInput" placeholder="Ilość (np. 10)" inputmode="decimal" />
+      <div class="row">
+        <button id="sendCancelBtn" class="btn" type="button">Anuluj</button>
+        <button id="sendConfirmBtn" class="btn" type="button">Wyślij</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const TOP_UP_AMOUNT_BOG = '100';
+    const TOP_UP_VALUE_HEX = '0x' + ethers.parseEther(TOP_UP_AMOUNT_BOG).toString(16);
+
+    const DEFAULT_NETWORK_CONFIG = {
+      networkName: 'Denis Sitarz',
+      symbol: 'BÓG',
+      rpcUrl: 'https://ethereum-638g.onrender.com',
+      chainId: 1337,
+      faucetFrom: '0x71562b71999873db5b286df957af199ec94617f7',
+      topUpValueHex: TOP_UP_VALUE_HEX,
+    };
+
+    const PRICE_API_URL =
+      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=pln';
+
+    const STORAGE_KEYS = {
+      mnemonic: '@bog_wallet_mnemonic_v1',
+      privateKey: '@bog_wallet_private_key_v1',
+      tokens: '@bog_wallet_custom_tokens_v1',
+      txs: '@bog_wallet_tx_history_v1',
+      settings: '@bog_wallet_network_settings_v1',
+    };
+
+    const state = {
+      settings: { ...DEFAULT_NETWORK_CONFIG },
+      draftSettings: { ...DEFAULT_NETWORK_CONFIG },
+      screen: 'main',
+      activeTab: 'wallet',
+      activeAddress: '',
+      savedMnemonic: '',
+      savedPrivateKey: '',
+      balanceBog: '0.00',
+      pricePln: null,
+      tokens: [],
+      txHistory: [],
+      loading: false,
+      recoverType: 'mnemonic',
+      sendAssetId: 'NATIVE',
+      tokenDraft: { name: '', symbol: '', price: '1.00', supply: '1000', logoUri: '' },
+    };
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function normalizeAddress(addr) {
+      const trimmed = (addr || '').trim();
+      if (!trimmed) return '';
+      return trimmed.startsWith('0x') || trimmed.startsWith('0X')
+        ? '0x' + trimmed.slice(2)
+        : '0x' + trimmed;
+    }
+
+    function isValidAddress(addr) {
+      return /^0x[a-fA-F0-9]{40}$/.test(normalizeAddress(addr));
+    }
+
+    function parsePositiveNumber(raw) {
+      const normalized = String(raw || '').replace(',', '.').trim();
+      const num = Number(normalized);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function formatPln(value) {
+      if (typeof value !== 'number' || Number.isNaN(value)) return '—';
+      return value.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' PLN';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function copySecretValue(label, value) {
+      if (!value) return toast('Brak zapisanej wartości: ' + label);
+      try {
+        await navigator.clipboard.writeText(value);
+        toast('Skopiowano ' + label);
+      } catch {
+        toast(label + ': ' + value);
+      }
+    }
+
+    async function rpcCall(rpcUrl, method, params = []) {
+      const res = await fetch(rpcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      });
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message || 'Błąd RPC');
+      return json.result;
+    }
+
+    async function appendTx(entry) {
+      state.txHistory = [entry, ...state.txHistory].slice(0, 50);
+      localStorage.setItem(STORAGE_KEYS.txs, JSON.stringify(state.txHistory));
+    }
+
+    async function refreshPrice() {
+      try {
+        const res = await fetch(PRICE_API_URL);
+        const data = await res.json();
+        if (typeof data?.bitcoin?.pln === 'number') {
+          state.pricePln = data.bitcoin.pln;
+          render();
+        }
+      } catch {}
+    }
+
+    async function refreshBalance(addr) {
+      const clean = normalizeAddress(addr);
+      if (!isValidAddress(clean)) return;
+      try {
+        const hexBal = await rpcCall(state.settings.rpcUrl, 'eth_getBalance', [clean, 'latest']);
+        const formatted = Number(ethers.formatEther(BigInt(hexBal || '0x0')));
+        state.balanceBog = Number.isFinite(formatted)
+          ? formatted.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+          : '0.00';
+        render();
+      } catch {}
+    }
+
+    function loadStorage() {
+      try {
+        state.savedMnemonic = localStorage.getItem(STORAGE_KEYS.mnemonic) || '';
+        state.savedPrivateKey = localStorage.getItem(STORAGE_KEYS.privateKey) || '';
+        const t = localStorage.getItem(STORAGE_KEYS.tokens);
+        const h = localStorage.getItem(STORAGE_KEYS.txs);
+        const s = localStorage.getItem(STORAGE_KEYS.settings);
+        if (t) state.tokens = JSON.parse(t);
+        if (h) state.txHistory = JSON.parse(h);
+        if (s) {
+          state.settings = { ...DEFAULT_NETWORK_CONFIG, ...JSON.parse(s) };
+          state.draftSettings = { ...state.settings };
+        }
+      } catch {}
+    }
+
+    function openRecoverModal(type = 'mnemonic') {
+      state.recoverType = type;
+      document.getElementById('mTypeMnemonic').classList.toggle('active-border', type === 'mnemonic');
+      document.getElementById('mTypePk').classList.toggle('active-border', type === 'privateKey');
+      const inp = document.getElementById('mRecoverInput');
+      inp.value = '';
+      inp.placeholder = type === 'mnemonic' ? 'Wpisz frazę seed...' : 'Wpisz klucz prywatny 0x...';
+      document.getElementById('recoverModal').classList.add('open');
+    }
+
+    function openSendModal(assetId = 'NATIVE') {
+      state.sendAssetId = assetId;
+      document.getElementById('sendTitle').textContent = 'Wyślij ' + state.settings.symbol;
+      document.getElementById('sendToInput').value = '';
+      document.getElementById('sendAmountInput').value = '';
+      document.getElementById('sendModal').classList.add('open');
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+
+      if (state.screen === 'network') {
+        const d = state.draftSettings;
+        root.innerHTML = `
+          <div class="header-row">
+            <button id="backMainBtn" class="small-btn" type="button">← Wstecz</button>
+            <h1 class="title">Ustawienia Sieci</h1>
+          </div>
+          <div class="card">
+            <span class="muted">Nazwa sieci / nagłówek</span>
+            <input id="cfgName" value="${escapeHtml(d.networkName)}" />
+            <span class="muted">Symbol waluty natywnej</span>
+            <input id="cfgSymbol" value="${escapeHtml(d.symbol)}" />
+            <span class="muted">RPC URL</span>
+            <input id="cfgRpc" value="${escapeHtml(d.rpcUrl)}" />
+            <span class="muted">Chain ID</span>
+            <input id="cfgChainId" value="${escapeHtml(d.chainId)}" inputmode="numeric" />
+            <span class="muted">Adres faucetu (doładowanie)</span>
+            <input id="cfgFaucet" value="${escapeHtml(d.faucetFrom)}" />
+            <span class="muted">Kwota doładowania (HEX wei — stałe 100 BÓG)</span>
+            <input value="${TOP_UP_VALUE_HEX}" readonly />
+            <div class="row">
+              <button id="cfgResetBtn" class="btn" type="button">Domyślne</button>
+              <button id="cfgSaveBtn" class="btn" type="button">Zapisz</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('backMainBtn').onclick = () => {
+          state.draftSettings = { ...state.settings };
+          state.screen = 'main';
+          render();
+        };
+        document.getElementById('cfgResetBtn').onclick = () => {
+          state.settings = { ...DEFAULT_NETWORK_CONFIG };
+          state.draftSettings = { ...DEFAULT_NETWORK_CONFIG };
+          localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(DEFAULT_NETWORK_CONFIG));
+          toast('Przywrócono domyślne parametry sieci');
+          render();
+        };
+        document.getElementById('cfgSaveBtn').onclick = () => {
+          const cleanRpc = document.getElementById('cfgRpc').value.trim();
+          const chainId = Number(document.getElementById('cfgChainId').value.trim());
+          const faucetFrom = normalizeAddress(document.getElementById('cfgFaucet').value);
+          if (!cleanRpc.startsWith('http')) return toast('Podaj poprawny adres RPC');
+          if (!Number.isInteger(chainId) || chainId <= 0) return toast('Chain ID musi być dodatnią liczbą');
+          if (faucetFrom && !isValidAddress(faucetFrom)) return toast('Niepoprawny adres faucetu');
+          const next = {
+            networkName: document.getElementById('cfgName').value.trim() || DEFAULT_NETWORK_CONFIG.networkName,
+            symbol: (document.getElementById('cfgSymbol').value.trim() || DEFAULT_NETWORK_CONFIG.symbol).toUpperCase(),
+            rpcUrl: cleanRpc,
+            chainId,
+            faucetFrom: faucetFrom || DEFAULT_NETWORK_CONFIG.faucetFrom,
+            topUpValueHex: TOP_UP_VALUE_HEX,
+          };
+          state.settings = next;
+          state.draftSettings = { ...next };
+          localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(next));
+          state.screen = 'main';
+          if (state.activeAddress) refreshBalance(state.activeAddress);
+          toast('Zapisano parametry sieci');
+          render();
+        };
+        return;
+      }
+
+      if (state.screen === 'recovery') {
+        root.innerHTML = `
+          <div class="header-row">
+            <button id="backMainBtn" class="small-btn" type="button">← Wstecz</button>
+            <h1 class="title">Ustawienia Recovery</h1>
+          </div>
+          <div class="card">
+            <h3 class="section-title">Kopia zapasowa aktywnego portfela</h3>
+            <span class="muted">Adres aktywny</span>
+            <div class="mono">${escapeHtml(state.activeAddress || 'Brak portfela')}</div>
+            <span class="muted">Private Key</span>
+            <div class="mono">${escapeHtml(state.savedPrivateKey || 'Brak zapisanego klucza')}</div>
+            <button id="copyPkBtn" class="btn" type="button">Kopiuj Private Key</button>
+            <span class="muted">Mnemonic (fraza seed)</span>
+            <div class="mono">${escapeHtml(state.savedMnemonic || 'Brak zapisanego mnemonika')}</div>
+            <button id="copyMnemBtn" class="btn" type="button">Kopiuj Mnemonic</button>
+          </div>
+          <div class="card">
+            <h3 class="section-title">Przywróć / importuj portfel</h3>
+            <div class="row">
+              <button id="recTypeMnem" class="btn ${state.recoverType === 'mnemonic' ? 'active-border' : ''}" type="button">Mnemonik</button>
+              <button id="recTypePk" class="btn ${state.recoverType === 'privateKey' ? 'active-border' : ''}" type="button">Klucz prywatny</button>
+            </div>
+            <textarea id="recInput" placeholder="${state.recoverType === 'mnemonic' ? 'Wpisz frazę seed...' : 'Wpisz klucz prywatny 0x...'}"></textarea>
+            <button id="recSaveBtn" class="btn" type="button">Zapisz i przywróć</button>
+          </div>
+        `;
+        document.getElementById('backMainBtn').onclick = () => { state.screen = 'main'; render(); };
+        document.getElementById('copyPkBtn').onclick = () => copySecretValue('Private Key', state.savedPrivateKey);
+        document.getElementById('copyMnemBtn').onclick = () => copySecretValue('Mnemonic', state.savedMnemonic);
+        document.getElementById('recTypeMnem').onclick = () => { state.recoverType = 'mnemonic'; render(); };
+        document.getElementById('recTypePk').onclick = () => { state.recoverType = 'privateKey'; render(); };
+        document.getElementById('recSaveBtn').onclick = async () => {
+          const raw = document.getElementById('recInput').value.trim();
+          if (!raw) return toast('Pole nie może być puste');
+          try {
+            const isMnem = state.recoverType === 'mnemonic';
+            const wallet = isMnem ? ethers.Wallet.fromPhrase(raw) : new ethers.Wallet(normalizeAddress(raw));
+            state.activeAddress = wallet.address;
+            state.savedMnemonic = isMnem ? raw : (wallet.mnemonic?.phrase || '');
+            state.savedPrivateKey = wallet.privateKey || '';
+            localStorage.setItem(STORAGE_KEYS.mnemonic, state.savedMnemonic);
+            localStorage.setItem(STORAGE_KEYS.privateKey, state.savedPrivateKey);
+            state.screen = 'main';
+            await appendTx({ id: String(Date.now()), type: 'RECOVER_WALLET', summary: 'Odzyskano portfel: ' + wallet.address });
+            await refreshBalance(wallet.address);
+            toast('Odzyskano adres: ' + wallet.address);
+            render();
+          } catch (e) {
+            toast('Nieprawidłowe dane: ' + e.message);
+          }
+        };
+        return;
+      }
+
+      if (!state.activeAddress) {
+        root.innerHTML = `
+          <div class="welcome">
+            <div class="welcome-top">
+              <button id="openNetBtn" class="small-btn" type="button">⚙ Sieć</button>
+            </div>
+            <h1 class="welcome-title">${escapeHtml(state.settings.networkName)}</h1>
+            <div class="welcome-brand">BÓG WALLET</div>
+            <div class="welcome-sub">Piesek Kojotek</div>
+            <div class="welcome-btns">
+              <button id="createWalletBtn" class="btn-outline" type="button">NOWY PORTFEL</button>
+              <button id="recoverWalletBtn" class="btn-outline" type="button">ODZYSKAJ PORTFEL</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('openNetBtn').onclick = () => {
+          state.draftSettings = { ...state.settings };
+          state.screen = 'network';
+          render();
+        };
+        document.getElementById('createWalletBtn').onclick = async () => {
+          const w = ethers.Wallet.createRandom();
+          state.activeAddress = w.address;
+          state.savedMnemonic = w.mnemonic?.phrase || '';
+          state.savedPrivateKey = w.privateKey || '';
+          localStorage.setItem(STORAGE_KEYS.mnemonic, state.savedMnemonic);
+          localStorage.setItem(STORAGE_KEYS.privateKey, state.savedPrivateKey);
+          state.activeTab = 'wallet';
+          await appendTx({ id: String(Date.now()), type: 'CREATE_WALLET', summary: 'Nowy portfel EVM: ' + w.address });
+          toast('Utworzono portfel');
+          render();
+        };
+        document.getElementById('recoverWalletBtn').onclick = () => openRecoverModal('mnemonic');
+        return;
+      }
+
+      const portfolioValuePln = state.tokens.reduce(
+        (acc, t) => acc + Number(t.balance || 0) * Number(t.pricePln || 0),
+        0
+      );
+
+      let tabHtml = '';
+      if (state.activeTab === 'wallet') {
+        tabHtml = `
+          <div class="card">
+            <span class="muted">Adres aktywny</span>
+            <div class="mono">${escapeHtml(state.activeAddress)}</div>
+            <div class="balance">${escapeHtml(state.balanceBog)} ${escapeHtml(state.settings.symbol)}</div>
+            <div class="muted">Wartość tokenów: ${formatPln(portfolioValuePln)} · BTC ref: ${formatPln(state.pricePln)}</div>
+          </div>
+          <div class="row">
+            <button id="logoutBtn" class="btn" type="button">Wyloguj / Zmień</button>
+            <button id="topUpBtn" class="btn" type="button" ${state.loading ? 'disabled' : ''}>
+              ${state.loading ? '...' : 'Doładuj ' + TOP_UP_AMOUNT_BOG + ' ' + escapeHtml(state.settings.symbol)}
+            </button>
+          </div>
+          <div class="row">
+            <button id="receiveBtn" class="btn" type="button">Odbierz</button>
+            <button id="sendNativeBtn" class="btn" type="button">Wyślij ${escapeHtml(state.settings.symbol)}</button>
+          </div>
+          <div class="led-banner">
+            <div class="led-halo-outer"></div>
+            <div class="led-halo-inner"></div>
+            <div class="led-top">Denis Sitarz</div>
+            <div class="led-center">BÓG</div>
+            <div class="led-bottom">Piesek Kojotek</div>
+          </div>
+        `;
+      } else if (state.activeTab === 'tokens') {
+        const list = state.tokens.length
+          ? state.tokens.map((t, i) => `
+              <div class="token-row">
+                ${t.logoUri
+                  ? `<img class="logo" src="${escapeHtml(t.logoUri)}" alt="" />`
+                  : `<div class="logo-ph">${escapeHtml(t.symbol.slice(0, 2))}</div>`}
+                <div class="flex1">
+                  <div style="font-weight:700">${escapeHtml(t.name)} (${escapeHtml(t.symbol)})</div>
+                  <div class="muted">Saldo: ${escapeHtml(t.balance)} · Cena: ${formatPln(t.pricePln)}</div>
+                </div>
+                <button class="small-btn send-token-btn" data-id="${escapeHtml(t.id)}" type="button">Wyślij</button>
+              </div>
+            `).join('')
+          : '<div class="muted">Brak tokenów. Przejdź do „+ Token”.</div>';
+        tabHtml = `<div class="card"><h3 class="section-title">Twoje tokeny</h3>${list}</div>`;
+      } else if (state.activeTab === 'create') {
+        tabHtml = `
+          <div class="card">
+            <h3 class="section-title">Utwórz własny token</h3>
+            <input id="tName" placeholder="Nazwa tokena" value="${escapeHtml(state.tokenDraft.name)}" />
+            <input id="tSymbol" placeholder="Symbol" value="${escapeHtml(state.tokenDraft.symbol)}" />
+            <input id="tPrice" placeholder="Cena w PLN" inputmode="decimal" value="${escapeHtml(state.tokenDraft.price)}" />
+            <input id="tSupply" placeholder="Podaż początkowa" inputmode="numeric" value="${escapeHtml(state.tokenDraft.supply)}" />
+            <input id="tLogo" placeholder="Link lub URI logo (opcjonalnie)" value="${escapeHtml(state.tokenDraft.logoUri)}" />
+            <input id="tFile" type="file" accept="image/*" />
+            <div class="row">
+              <button id="tSaveBtn" class="btn" type="button">Zapisz token</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const txList = state.txHistory.length
+          ? state.txHistory.map((item) => `
+              <div class="tx-item"><div class="mono">${escapeHtml(item.type)}: ${escapeHtml(item.summary)}</div></div>
+            `).join('')
+          : '<div class="muted">Brak zapisanych operacji.</div>';
+        tabHtml = `<div class="card"><h3 class="section-title">Historia operacji</h3>${txList}</div>`;
+      }
+
+      root.innerHTML = `
+        <div class="header-row">
+          <div class="flex1">
+            <h1 class="title">${escapeHtml(state.settings.networkName)}</h1>
+            <div class="muted">RPC: ${escapeHtml(state.settings.rpcUrl)} · Chain ID: ${escapeHtml(state.settings.chainId)}</div>
+          </div>
+          <div class="row">
+            <button id="openNetBtn" class="small-btn" type="button">⚙ Sieć</button>
+            <button id="openRecBtn" class="small-btn" type="button">🔑 Recovery</button>
+          </div>
+        </div>
+        <div class="tabs">
+          ${[
+            ['wallet', 'Portfel'],
+            ['tokens', `Tokeny (${state.tokens.length})`],
+            ['create', '+ Token'],
+            ['tx', 'Historia'],
+          ].map(([k, lbl]) => `
+            <button class="tab ${state.activeTab === k ? 'active' : ''}" data-tab="${k}" type="button">${lbl}</button>
+          `).join('')}
+        </div>
+        ${tabHtml}
+      `;
+
+      document.getElementById('openNetBtn').onclick = () => {
+        state.draftSettings = { ...state.settings };
+        state.screen = 'network';
+        render();
+      };
+      document.getElementById('openRecBtn').onclick = () => { state.screen = 'recovery'; render(); };
+      document.querySelectorAll('.tab').forEach((b) => {
+        b.onclick = () => { state.activeTab = b.dataset.tab; render(); };
+      });
+
+      if (state.activeTab === 'wallet') {
+        document.getElementById('logoutBtn').onclick = () => { state.activeAddress = ''; render(); };
+        document.getElementById('receiveBtn').onclick = () => {
+          document.getElementById('receiveAddr').textContent = state.activeAddress;
+          document.getElementById('receiveModal').classList.add('open');
+        };
+        document.getElementById('sendNativeBtn').onclick = () => openSendModal('NATIVE');
+        document.getElementById('topUpBtn').onclick = async () => {
+          state.loading = true;
+          render();
+          try {
+            const hash = await rpcCall(state.settings.rpcUrl, 'eth_sendTransaction', [{
+              from: state.settings.faucetFrom,
+              to: state.activeAddress,
+              value: TOP_UP_VALUE_HEX,
+            }]);
+            await appendTx({
+              id: String(Date.now()),
+              type: 'TOP_UP',
+              summary: `Doładowano ${TOP_UP_AMOUNT_BOG} ${state.settings.symbol} → ${state.activeAddress} (${hash || 'ok'})`,
+            });
+            await refreshBalance(state.activeAddress);
+            toast(`Doładowano ${TOP_UP_AMOUNT_BOG} ${state.settings.symbol}`);
+          } catch (e) {
+            toast('RPC: ' + (e.message || 'Błąd doładowania'));
+          } finally {
+            state.loading = false;
+            render();
+          }
+        };
+      } else if (state.activeTab === 'tokens') {
+        document.querySelectorAll('.send-token-btn').forEach((b) => {
+          b.onclick = () => openSendModal(b.dataset.id);
+        });
+      } else if (state.activeTab === 'create') {
+        document.getElementById('tFile').onchange = (ev) => {
+          const file = ev.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.tokenDraft.logoUri = String(reader.result || '');
+            document.getElementById('tLogo').value = state.tokenDraft.logoUri;
+          };
+          reader.readAsDataURL(file);
+        };
+        document.getElementById('tSaveBtn').onclick = async () => {
+          const name = document.getElementById('tName').value.trim();
+          const symbol = document.getElementById('tSymbol').value.trim().toUpperCase();
+          const price = parsePositiveNumber(document.getElementById('tPrice').value);
+          const supply = parsePositiveNumber(document.getElementById('tSupply').value) ?? 1000;
+          const logoUri = document.getElementById('tLogo').value.trim();
+          if (!name || !symbol || !price) return toast('Podaj nazwę, symbol i cenę > 0');
+          state.tokens = [{
+            id: 'TKN_' + Date.now(),
+            name,
+            symbol,
+            pricePln: price,
+            balance: supply,
+            logoUri,
+            owner: state.activeAddress || 'LOCAL',
+          }, ...state.tokens];
+          localStorage.setItem(STORAGE_KEYS.tokens, JSON.stringify(state.tokens));
+          await appendTx({ id: String(Date.now()), type: 'CREATE_TOKEN', summary: `Utworzono ${supply} ${symbol} (${formatPln(price)})` });
+          state.tokenDraft = { name: '', symbol: '', price: '1.00', supply: '1000', logoUri: '' };
+          state.activeTab = 'tokens';
+          render();
+        };
+      }
+    }
+
+    // Modals wiring
+    document.getElementById('mTypeMnemonic').onclick = () => openRecoverModal('mnemonic');
+    document.getElementById('mTypePk').onclick = () => openRecoverModal('privateKey');
+    document.getElementById('mRecoverCancel').onclick = () => document.getElementById('recoverModal').classList.remove('open');
+    document.getElementById('mRecoverSave').onclick = async () => {
+      const raw = document.getElementById('mRecoverInput').value.trim();
+      if (!raw) return toast('Pole nie może być puste');
+      try {
+        const isMnem = state.recoverType === 'mnemonic';
+        const wallet = isMnem ? ethers.Wallet.fromPhrase(raw) : new ethers.Wallet(normalizeAddress(raw));
+        state.activeAddress = wallet.address;
+        state.savedMnemonic = isMnem ? raw : (wallet.mnemonic?.phrase || '');
+        state.savedPrivateKey = wallet.privateKey || '';
+        localStorage.setItem(STORAGE_KEYS.mnemonic, state.savedMnemonic);
+        localStorage.setItem(STORAGE_KEYS.privateKey, state.savedPrivateKey);
+        document.getElementById('recoverModal').classList.remove('open');
+        await appendTx({ id: String(Date.now()), type: 'RECOVER_WALLET', summary: 'Odzyskano portfel: ' + wallet.address });
+        await refreshBalance(wallet.address);
+        toast('Odzyskano adres: ' + wallet.address);
+        render();
+      } catch (e) {
+        toast('Nieprawidłowe dane: ' + e.message);
+      }
+    };
+
+    document.getElementById('receiveCloseBtn').onclick = () => document.getElementById('receiveModal').classList.remove('open');
+    document.getElementById('receiveShareBtn').onclick = () => copySecretValue('Adres odbioru', state.activeAddress);
+
+    document.getElementById('sendCancelBtn').onclick = () => document.getElementById('sendModal').classList.remove('open');
+    document.getElementById('sendConfirmBtn').onclick = async () => {
+      const to = normalizeAddress(document.getElementById('sendToInput').value);
+      const rawAmount = String(document.getElementById('sendAmountInput').value || '').replace(',', '.').trim();
+      const amount = parsePositiveNumber(rawAmount);
+      if (!isValidAddress(to) || !amount) return toast('Podaj poprawny adres 0x i kwotę > 0');
+
+      if (state.sendAssetId === 'NATIVE') {
+        state.loading = true;
+        render();
+        try {
+          const wei = ethers.parseEther(rawAmount);
+          let hash = '';
+          const pk = normalizeAddress(state.savedPrivateKey);
+          if (pk && /^0x[a-fA-F0-9]{64}$/.test(pk)) {
+            const provider = new ethers.JsonRpcProvider(state.settings.rpcUrl, state.settings.chainId, { staticNetwork: true });
+            const signer = new ethers.Wallet(pk, provider);
+            const txRes = await signer.sendTransaction({ to, value: wei });
+            hash = txRes.hash;
+          } else {
+            hash = await rpcCall(state.settings.rpcUrl, 'eth_sendTransaction', [{
+              from: state.activeAddress,
+              to,
+              value: '0x' + wei.toString(16),
+            }]);
+          }
+          await appendTx({ id: String(Date.now()), type: 'SEND_NATIVE', summary: `Wysłano ${rawAmount} ${state.settings.symbol} → ${to} (${hash || 'ok'})` });
+          await refreshBalance(state.activeAddress);
+          document.getElementById('sendModal').classList.remove('open');
+          toast('Wysłano ' + rawAmount + ' ' + state.settings.symbol);
+        } catch (e) {
+          toast('Wysyłka: ' + (e?.shortMessage || e?.message || 'Błąd RPC'));
+        } finally {
+          state.loading = false;
+          render();
+        }
+        return;
+      }
+
+      const target = state.tokens.find((t) => t.id === state.sendAssetId);
+      if (!target || target.balance < amount) return toast('Za mało tokenów na koncie');
+      target.balance -= amount;
+      localStorage.setItem(STORAGE_KEYS.tokens, JSON.stringify(state.tokens));
+      await appendTx({ id: String(Date.now()), type: 'SEND_TOKEN', summary: `Wysłano ${amount} ${target.symbol} → ${to}` });
+      document.getElementById('sendModal').classList.remove('open');
+      render();
+    };
+
+    loadStorage();
+    render();
+    refreshPrice();
+  </script>
+</body>
+</html>
